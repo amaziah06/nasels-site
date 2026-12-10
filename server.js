@@ -3,7 +3,10 @@ const app = express();
 app.set('trust proxy', 1);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
 app.use(express.urlencoded({ extended: true }));
-app.use('/static', express.static(path.join(__dirname, 'public')));
+app.get('/static/:f', (req, res, next) => {
+  const f = ['style.css', 'logo.png'].includes(req.params.f) && [__dirname, path.join(__dirname, 'public')].map(d => path.join(d, req.params.f)).find(p => fs.existsSync(p));
+  f ? res.sendFile(f) : next();
+});
 
 const SECRET = process.env.SESSION_SECRET || 'change-this-secret';
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
